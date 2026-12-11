@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FabSim.Link</RootNamespace>
+  </PropertyGroup>
+
+  <!-- PrivateAssets="compile": projects that reference Link get the DLLs at
+       run time but cannot use Secs4Net types in their own code, so the
+       SECS/GEM library stays confined to this project. -->
+  <ItemGroup>
+    <PackageReference Include="Secs4Net" Version="3.1.0" PrivateAssets="compile" />
+    <PackageReference Include="Secs4Net.Sml" Version="3.1.0" PrivateAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FabSim.Shared\FabSim.Shared.csproj" />
+    <ProjectReference Include="..\FabSim.Simulator\FabSim.Simulator.csproj" />
+  </ItemGroup>
+
+</Project>

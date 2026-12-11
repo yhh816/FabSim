@@ -1,0 +1,436 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FabSim.HostApp"
+        x:Class="FabSim.HostApp.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="FabSim Host - SECS/GEM"
+        Width="1480" Height="960" MinWidth="1200" MinHeight="780"
+        Background="#B4B4AC"
+        FontFamily="Menlo, Consolas, Courier New"
+        Foreground="#2E2E3A">
+
+  <Window.Styles>
+    <!-- Panels: light grey with a raised bevel, like an operator HMI. -->
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#D9D9E2" />
+      <Setter Property="BoxShadow" Value="inset 2 2 0 0 #FFFFFF, inset -2 -2 0 0 #85858F" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="Border.tile">
+      <Setter Property="Background" Value="#E8E4C9" />
+      <Setter Property="BoxShadow" Value="inset 2 2 0 0 #FFFFFF, inset -2 -2 0 0 #8F8B72" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="Border.tile.online">
+      <Setter Property="Background" Value="#8ED45E" />
+    </Style>
+    <Style Selector="Border.tile.alarm">
+      <Setter Property="Background" Value="#F08080" />
+    </Style>
+    <Style Selector="Border.field">
+      <Setter Property="Background" Value="#F3F3F7" />
+      <Setter Property="BoxShadow" Value="inset 1 1 0 0 #85858F" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="MinHeight" Value="24" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.small">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="#5A5A66" />
+    </Style>
+    <Style Selector="TextBlock.alarm">
+      <Setter Property="Foreground" Value="#C00000" />
+    </Style>
+
+    <!-- Equipment cards: the color shows the state at a glance. -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#C8C8D0" />
+      <Setter Property="BoxShadow" Value="inset 2 2 0 0 #FFFFFF, inset -2 -2 0 0 #85858F" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="Border.card.idle">
+      <Setter Property="Background" Value="#E8E4C9" />
+    </Style>
+    <Style Selector="Border.card.running">
+      <Setter Property="Background" Value="#A8DC8A" />
+    </Style>
+    <Style Selector="Border.card.alarm">
+      <Setter Property="Background" Value="#F2A0A0" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem">
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="Margin" Value="2" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#5B4BB0" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#9C90D8" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#5B4BB0" />
+    </Style>
+
+    <!-- Phase bar cells (STANDBY / READY / RUN / END / ABORT). -->
+    <Style Selector="Border.phase">
+      <Setter Property="Background" Value="#EEEEF3" />
+      <Setter Property="BoxShadow" Value="inset 1 1 0 0 #85858F" />
+      <Setter Property="Margin" Value="1" />
+      <Setter Property="Height" Value="24" />
+    </Style>
+    <Style Selector="Border.phase.active">
+      <Setter Property="Background" Value="#B7A6EA" />
+    </Style>
+
+    <!-- Log rows: blue = from equipment, grey = HSMS control/info, red = error. -->
+    <Style Selector="ListBox.log ListBoxItem">
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="MinHeight" Value="20" />
+    </Style>
+    <Style Selector="TextBlock.fromEquipment">
+      <Setter Property="Foreground" Value="#1F4E9A" />
+    </Style>
+    <Style Selector="TextBlock.control">
+      <Setter Property="Foreground" Value="#7A7A86" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="#C00000" />
+    </Style>
+
+    <!-- Buttons: flat grey with a bevel that flips when pressed. -->
+    <Style Selector="Button, ToggleButton">
+      <Setter Property="Background" Value="#E1E1E8" />
+      <Setter Property="Foreground" Value="#2E2E3A" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontFamily" Value="Menlo, Consolas, Courier New" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="4,2" />
+    </Style>
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BoxShadow" Value="inset 2 2 0 0 #FFFFFF, inset -2 -2 0 0 #85858F" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#ECECF2" />
+      <Setter Property="Foreground" Value="#2E2E3A" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#D2D2DA" />
+      <Setter Property="BoxShadow" Value="inset -2 -2 0 0 #FFFFFF, inset 2 2 0 0 #85858F" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E1E1E8" />
+      <Setter Property="Foreground" Value="#A9A9B5" />
+    </Style>
+    <Style Selector="Button.emergency:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="#C00000" />
+    </Style>
+  </Window.Styles>
+
+  <Grid Margin="6" RowDefinitions="54,5*,6,4*">
+
+    <!-- ============ Row 0: header ============ -->
+    <Grid Grid.Row="0" ColumnDefinitions="170,*,110,110,110,110,110,170">
+      <Border Grid.Column="0" Classes="tile">
+        <TextBlock Classes="title" Text="FabSim Host" HorizontalAlignment="Center" />
+      </Border>
+      <Border Grid.Column="1" Classes="tile">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="SECS/GEM over HSMS  -  host = active, tools = passive" />
+          <TextBlock Classes="small" Text="localhost : 5001 - 5008  (one TCP connection per tool)" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="tile" Classes.online="{Binding AllLinksUp}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="small" Text="LINK UP" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding LinkText}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="3" Classes="tile">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="small" Text="OFFLINE" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding OfflineCount}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="4" Classes="tile">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="small" Text="IDLE" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding IdleCount}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="5" Classes="tile">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="small" Text="RUN" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding RunningCount}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="6" Classes="tile" Classes.alarm="{Binding HasAnyAlarm}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="small" Text="ALARM" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding AlarmCount}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="7" Classes="tile">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="{Binding DateText}" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding TimeText}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============ Row 1: equipment cards + selected tool ============ -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,500">
+
+      <Border Grid.Column="0" Classes="panel">
+        <ListBox Classes="cards" Background="Transparent"
+                 ItemsSource="{Binding Equipment}"
+                 SelectedItem="{Binding SelectedEquipment}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" Rows="2" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:EquipmentViewModel">
+              <Border Classes="card"
+                      Classes.idle="{Binding IsIdle}"
+                      Classes.running="{Binding IsRunning}"
+                      Classes.alarm="{Binding IsInAlarm}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Classes="title" Text="{Binding EquipmentName}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Row="1" Classes="small" Text="{Binding LinkStatus, StringFormat='HSMS {0}'}" />
+                  <TextBlock Grid.Row="2" FontSize="20" FontWeight="Bold" Text="{Binding StatusText}" HorizontalAlignment="Center" />
+                  <TextBlock Grid.Row="3" Text="{Binding LotText, StringFormat='LOT  {0}'}" />
+                  <ProgressBar Grid.Row="4" Minimum="0" Maximum="100" Value="{Binding Progress}"
+                               Height="8" MinHeight="8" CornerRadius="0" Margin="0,4"
+                               Foreground="#5B4BB0" Background="#EEEEF3" />
+                  <TextBlock Grid.Row="5" Classes="small" Classes.alarm="{Binding HasAlarm}"
+                             Text="{Binding MessageText}" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <!-- Detail of the selected tool. Every button is one SECS request. -->
+      <ContentControl Grid.Column="1" Content="{Binding SelectedEquipment}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:EquipmentViewModel">
+            <Border Classes="panel">
+              <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+
+                <Grid Grid.Row="0" ColumnDefinitions="*,120,110">
+                  <StackPanel>
+                    <TextBlock Classes="title" Text="{Binding EquipmentName}" />
+                    <TextBlock Classes="small" Text="{Binding LinkStatus, StringFormat='HSMS state: {0}'}" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Classes="tile">
+                    <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center" />
+                  </Border>
+                  <Border Grid.Column="2" Classes="tile" Classes.online="{Binding IsOnline}">
+                    <TextBlock Text="{Binding ControlStateText}" HorizontalAlignment="Center" />
+                  </Border>
+                </Grid>
+
+                <Border Grid.Row="1" Classes="field" Margin="0,4">
+                  <Grid ColumnDefinitions="70,*">
+                    <TextBlock Text="{Binding MessageCode}" Classes.alarm="{Binding HasAlarm}" />
+                    <TextBlock Grid.Column="1" Text="{Binding MessageText}" Classes.alarm="{Binding HasAlarm}"
+                               TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </Border>
+
+                <UniformGrid Grid.Row="2" Columns="5">
+                  <Border Classes="phase" Classes.active="{Binding IsStandby}">
+                    <TextBlock Text="STANDBY" HorizontalAlignment="Center" />
+                  </Border>
+                  <Border Classes="phase" Classes.active="{Binding IsReady}">
+                    <TextBlock Text="READY" HorizontalAlignment="Center" />
+                  </Border>
+                  <Border Classes="phase" Classes.active="{Binding IsRun}">
+                    <TextBlock Text="RUN" HorizontalAlignment="Center" />
+                  </Border>
+                  <Border Classes="phase" Classes.active="{Binding IsEnd}">
+                    <TextBlock Text="END" HorizontalAlignment="Center" />
+                  </Border>
+                  <Border Classes="phase" Classes.active="{Binding IsAbort}">
+                    <TextBlock Text="ABORT" HorizontalAlignment="Center" />
+                  </Border>
+                </UniformGrid>
+
+                <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*,70" RowDefinitions="Auto,Auto,Auto" Margin="0,4">
+                  <TextBlock Grid.Column="0" Classes="small" Text="Lot" />
+                  <TextBlock Grid.Column="1" Classes="small" Text="Start" />
+                  <TextBlock Grid.Column="2" Classes="small" Text="Est. End" />
+                  <TextBlock Grid.Column="3" Classes="small" Text="Process" />
+                  <Border Grid.Row="1" Grid.Column="0" Classes="field" Margin="0,2,4,2">
+                    <TextBlock Text="{Binding LotText}" />
+                  </Border>
+                  <Border Grid.Row="1" Grid.Column="1" Classes="field" Margin="0,2,4,2">
+                    <TextBlock Text="{Binding StartTimeText}" />
+                  </Border>
+                  <Border Grid.Row="1" Grid.Column="2" Classes="field" Margin="0,2,4,2">
+                    <TextBlock Text="{Binding EstEndTimeText}" />
+                  </Border>
+                  <Border Grid.Row="1" Grid.Column="3" Classes="field" Margin="0,2,4,2">
+                    <TextBlock Text="{Binding ProcessTimeText}" />
+                  </Border>
+                  <Border Grid.Row="1" Grid.Column="4" Classes="field" Margin="0,2,0,2">
+                    <TextBlock Text="{Binding ProgressText}" HorizontalAlignment="Right" />
+                  </Border>
+                  <ProgressBar Grid.Row="2" Grid.ColumnSpan="5" Minimum="0" Maximum="100"
+                               Value="{Binding Progress}" Height="8" MinHeight="8" CornerRadius="0"
+                               Foreground="#7A68C8" Background="#EEEEF3" />
+                </Grid>
+
+                <!-- Live values, read by S1F3 polling every 2 s. -->
+                <Grid Grid.Row="4" ColumnDefinitions="*,*">
+                  <DockPanel Grid.Column="0" Margin="0,0,4,0">
+                    <TextBlock DockPanel.Dock="Top" Classes="small" Text="TEMPERATURE  (S1F3 poll)" />
+                    <ScrollViewer>
+                      <ItemsControl ItemsSource="{Binding TemperatureRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ParameterRowViewModel">
+                            <Grid ColumnDefinitions="70,*,50" Margin="0,1">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <Border Grid.Column="1" Classes="field">
+                                <TextBlock Text="{Binding DisplayValue}" HorizontalAlignment="Right" />
+                              </Border>
+                              <TextBlock Grid.Column="2" Classes="small" Text="{Binding Unit}" Margin="4,0,0,0" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </DockPanel>
+                  <DockPanel Grid.Column="1" Margin="4,0,0,0">
+                    <TextBlock DockPanel.Dock="Top" Classes="small" Text="GAS / PROCESS  (S1F3 poll)" />
+                    <ScrollViewer>
+                      <ItemsControl ItemsSource="{Binding GasRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ParameterRowViewModel">
+                            <Grid ColumnDefinitions="90,*,60" Margin="0,1">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <Border Grid.Column="1" Classes="field">
+                                <TextBlock Text="{Binding DisplayValue}" HorizontalAlignment="Right" />
+                              </Border>
+                              <TextBlock Grid.Column="2" Classes="small" Text="{Binding Unit}" Margin="4,0,0,0" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </DockPanel>
+                </Grid>
+
+                <UniformGrid Grid.Row="5" Columns="3" Rows="2" Height="116" Margin="0,4,0,0">
+                  <Button Content="S1F1&#x0a;Are You There" Command="{Binding AreYouThereCommand}" />
+                  <Button Content="S1F17&#x0a;Go Online" Command="{Binding GoOnlineCommand}" />
+                  <Button Content="S2F41&#x0a;START" Command="{Binding StartCommand}" />
+                  <Button Classes="emergency" Content="S2F41&#x0a;ABORT" Command="{Binding AbortCommand}" />
+                  <Button Content="S2F41&#x0a;TEST ALARM" Command="{Binding RaiseTestAlarmCommand}" />
+                  <Button Content="S2F41&#x0a;CLEAR ALARM" Command="{Binding ClearAlarmCommand}" />
+                </UniformGrid>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Grid>
+
+    <GridSplitter Grid.Row="2" Background="#9A9A92" ResizeDirection="Rows" />
+
+    <!-- ============ Row 3: SECS message log + SML body ============ -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,6,460">
+
+      <Border Grid.Column="0" Classes="panel">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,170,Auto,Auto,90,80,*" Height="36">
+            <TextBlock Grid.Column="0" Classes="title" Text="SECS Message Log" Margin="0,0,10,0" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding MessageLog.EquipmentFilters}"
+                      SelectedItem="{Binding MessageLog.SelectedEquipmentFilter}"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Center" FontSize="12" />
+            <CheckBox Grid.Column="2" Content="S1F3/F4 polling" Margin="10,0,0,0" FontSize="12"
+                      IsChecked="{Binding MessageLog.ShowPolling}" />
+            <CheckBox Grid.Column="3" Content="HSMS control/info" Margin="6,0,0,0" FontSize="12"
+                      IsChecked="{Binding MessageLog.ShowHsmsControl}" />
+            <ToggleButton Grid.Column="4" Content="Pause" IsChecked="{Binding MessageLog.IsPaused}" />
+            <Button Grid.Column="5" Content="Clear" Command="{Binding MessageLog.ClearCommand}" />
+            <TextBlock Grid.Column="6" Classes="small" Text="{Binding MessageLog.CountText}"
+                       HorizontalAlignment="Right" />
+          </Grid>
+
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="100,120,60,70,*,100" Margin="8,2">
+            <TextBlock Grid.Column="0" Classes="small" Text="TIME" />
+            <TextBlock Grid.Column="1" Classes="small" Text="EQUIPMENT" />
+            <TextBlock Grid.Column="2" Classes="small" Text="DIR" />
+            <TextBlock Grid.Column="3" Classes="small" Text="MSG" />
+            <TextBlock Grid.Column="4" Classes="small" Text="NAME" />
+            <TextBlock Grid.Column="5" Classes="small" Text="SYSTEM BYTES" />
+          </Grid>
+
+          <Border Classes="field" Padding="0">
+            <ListBox Classes="log" Background="Transparent"
+                     ItemsSource="{Binding MessageLog.Rows}"
+                     SelectedItem="{Binding MessageLog.SelectedRow}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:MessageLogRowViewModel">
+                  <Grid ColumnDefinitions="100,120,60,70,*,100">
+                    <Grid.Styles>
+                      <Style Selector="TextBlock">
+                        <Setter Property="FontSize" Value="12" />
+                      </Style>
+                    </Grid.Styles>
+                    <TextBlock Grid.Column="0" Text="{Binding TimeText}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Equipment}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding DirectionText}"
+                               Classes.fromEquipment="{Binding IsFromEquipment}" />
+                    <TextBlock Grid.Column="3" Text="{Binding MessageText}" FontWeight="Bold"
+                               Classes.fromEquipment="{Binding IsFromEquipment}"
+                               Classes.control="{Binding IsControl}"
+                               Classes.error="{Binding IsError}" />
+                    <TextBlock Grid.Column="4" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
+                               Classes.control="{Binding IsControl}"
+                               Classes.error="{Binding IsError}" />
+                    <TextBlock Grid.Column="5" Text="{Binding SystemBytesText}" Classes="small" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Background="#9A9A92" ResizeDirection="Columns" />
+
+      <Border Grid.Column="2" Classes="panel">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <TextBlock Classes="title" Text="Message Body (SML)" />
+            <TextBlock Classes="small" Text="L = list, A = ASCII, B = binary, U4 = 4-byte unsigned, F8 = double" />
+          </StackPanel>
+          <TextBox Text="{Binding MessageLog.SelectedBody, Mode=OneWay}" IsReadOnly="True"
+                   AcceptsReturn="True" TextWrapping="NoWrap" FontSize="12"
+                   FontFamily="Menlo, Consolas, Courier New"
+                   Background="#F3F3F7" CornerRadius="0"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

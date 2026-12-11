@@ -1,0 +1,10 @@
+[
+  { "type": "WaferGrowthFurnace",      "id": "GROW-01",  "name": "Wafer Growth 1", "port": 5001, "alarmChance": 0.02 },
+  { "type": "OxidationFurnace",        "id": "OXI-01",   "name": "Oxidation 1",    "port": 5002, "alarmChance": 0.02 },
+  { "type": "PhotolithographyScanner", "id": "PHOTO-01", "name": "Photo 1",        "port": 5003, "alarmChance": 0.02 },
+  { "type": "EtchChamber",             "id": "ETCH-01",  "name": "Etch 1",         "port": 5004, "alarmChance": 0.02 },
+  { "type": "DepositionTool",          "id": "DEPO-01",  "name": "Deposition 1",   "port": 5005, "alarmChance": 0.02 },
+  { "type": "MetalizationTool",        "id": "METAL-01", "name": "Metal 1",        "port": 5006, "alarmChance": 0.02 },
+  { "type": "EdsTester",               "id": "EDS-01",   "name": "EDS Test 1",     "port": 5007, "alarmChance": 0.02 },
+  { "type": "PackagingLine",           "id": "PKG-01",   "name": "Packaging 1",    "port": 5008, "alarmChance": 0.02 }
+]
