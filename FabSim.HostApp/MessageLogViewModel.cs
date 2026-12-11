@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,6 +17,12 @@ public partial class MessageLogViewModel : ObservableObject, IDisposable
 
     private readonly MessageLog _log;
     private readonly IUiScheduler _scheduler;
+
+    // Entries waiting for the UI thread. Network threads add to the queue
+    // and post one flush at a time, so a burst of messages costs one
+    // dispatcher call instead of one per message.
+    private readonly ConcurrentQueue<MessageLogEntry> _pending = new();
+    private int _flushPosted;
 
     public MessageLogViewModel(MessageLog log, IEnumerable<string> equipmentNames, IUiScheduler scheduler)
     {
@@ -74,18 +81,36 @@ public partial class MessageLogViewModel : ObservableObject, IDisposable
     }
 
     // Log entries come from network threads; hop to the UI thread first.
-    private void OnEntryAdded(object? sender, MessageLogEntry entry) =>
-        _scheduler.Post(() => AddEntry(entry));
+    private void OnEntryAdded(object? sender, MessageLogEntry entry)
+    {
+        _pending.Enqueue(entry);
+        if (Interlocked.Exchange(ref _flushPosted, 1) == 0)
+            _scheduler.Post(FlushPending);
+    }
 
-    private void AddEntry(MessageLogEntry entry)
+    // Runs on the UI thread. The flag is reset before draining, so an entry
+    // that arrives during the drain posts a new flush and is never lost.
+    private void FlushPending()
+    {
+        Volatile.Write(ref _flushPosted, 0);
+
+        bool added = false;
+        while (_pending.TryDequeue(out var entry))
+            added |= AddEntry(entry);
+
+        if (added)
+            UpdateCountText();
+    }
+
+    private bool AddEntry(MessageLogEntry entry)
     {
         if (IsPaused || !IsVisible(entry))
-            return;
+            return false;
 
         Rows.Insert(0, new MessageLogRowViewModel(entry));
         if (Rows.Count > MaxVisibleRows)
             Rows.RemoveAt(Rows.Count - 1);
-        UpdateCountText();
+        return true;
     }
 
     // Refills the list from the full log, e.g. after a filter changed.

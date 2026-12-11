@@ -22,6 +22,10 @@ public partial class EquipmentViewModel : ObservableObject, IDisposable
     private ProcessPhase _idlePhase = ProcessPhase.Standby;
     private string? _lastCommandError;
 
+    // All parameter rows in the order the client reports them, so each
+    // tick can update row i from reading i without searching by name.
+    private readonly List<ParameterRowViewModel> _parameterRows = new();
+
     public EquipmentViewModel(IEquipmentClient client, IUiScheduler scheduler)
     {
         _client = client;
@@ -39,7 +43,8 @@ public partial class EquipmentViewModel : ObservableObject, IDisposable
         _liveRefreshTimer = _scheduler.Every(LiveRefreshInterval, RefreshLiveValues);
 
         RefreshFromClient();
-        RefreshLiveValues();
+        RefreshParameterRows();
+        RefreshProcessTiming();
     }
 
     public string EquipmentName => _client.Name;
@@ -76,6 +81,16 @@ public partial class EquipmentViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _processTimeText = "00:00:00";
     [ObservableProperty] private string _progressText = "0 %";
     [ObservableProperty] private double _progress;
+
+    // Set by MainWindowViewModel. Only the selected tool's parameter panel
+    // is on screen, so the others skip the parameter refresh on each tick.
+    [ObservableProperty] private bool _isSelected;
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        if (value)
+            RefreshParameterRows();
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsStandby), nameof(IsReady), nameof(IsRun), nameof(IsEnd), nameof(IsAbort), nameof(PhaseText))]
@@ -174,11 +189,12 @@ public partial class EquipmentViewModel : ObservableObject, IDisposable
             (MessageCode, MessageText) = (string.Empty, "No message");
     }
 
-    // Runs on every timer tick: live parameter values and the process
-    // timing panel. Neither raises events of its own.
+    // Runs on every timer tick: the process timing (the card's progress bar
+    // needs it for every tool) and, for the selected tool, the parameters.
     private void RefreshLiveValues()
     {
-        RefreshParameterRows();
+        if (IsSelected)
+            RefreshParameterRows();
         RefreshProcessTiming();
     }
 
@@ -187,21 +203,22 @@ public partial class EquipmentViewModel : ObservableObject, IDisposable
     private void RefreshParameterRows()
     {
         var readings = _client.ReadParameters();
-        if (readings.Count != TemperatureRows.Count + GasRows.Count)
+        if (readings.Count != _parameterRows.Count)
             BuildParameterRows(readings);
 
-        var rows = TemperatureRows.Concat(GasRows).ToList();
-        foreach (var reading in readings)
-            rows.FirstOrDefault(r => r.Name == reading.Name)?.Update(reading.Value);
+        for (int i = 0; i < readings.Count; i++)
+            _parameterRows[i].Update(readings[i].Value);
     }
 
     private void BuildParameterRows(IReadOnlyList<ParameterReading> readings)
     {
         TemperatureRows.Clear();
         GasRows.Clear();
+        _parameterRows.Clear();
         foreach (var reading in readings)
         {
             var row = new ParameterRowViewModel(reading);
+            _parameterRows.Add(row);
             if (reading.Group == ParameterGroup.Temperature)
                 TemperatureRows.Add(row);
             else

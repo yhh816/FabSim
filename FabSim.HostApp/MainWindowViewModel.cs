@@ -42,6 +42,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool AllLinksUp => ConnectedCount == Equipment.Count;
     public string LinkText => $"{ConnectedCount} / {Equipment.Count}";
 
+    // Tells the tools which one's detail panel is on screen.
+    partial void OnSelectedEquipmentChanged(EquipmentViewModel? oldValue, EquipmentViewModel? newValue)
+    {
+        if (oldValue is not null)
+            oldValue.IsSelected = false;
+        if (newValue is not null)
+            newValue.IsSelected = true;
+    }
+
     partial void OnAlarmCountChanged(int value) => OnPropertyChanged(nameof(HasAnyAlarm));
 
     partial void OnConnectedCountChanged(int value)
