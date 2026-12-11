@@ -32,7 +32,7 @@ git clone https://github.com/yhh816/FabSim.git
 cd FabSim
 
 dotnet run --project FabSim.HostApp   # 프로그램 실행
-dotnet test                           # 테스트 실행 (112개)
+dotnet test                           # 테스트 실행 (114개)
 ```
 
 - 실행하면 장비 8대가 `localhost`의 **5001~5008번 포트**에서 기다리고, 호스트가 자동으로 접속합니다.
@@ -123,7 +123,7 @@ FabSim.sln
 │   ├─ HostMessages / EquipmentMessages / MessageReader   메시지 만들기·읽기
 │   └─ GemConstants          모든 코드값을 한 파일에 모아 둠
 ├─ FabSim.HostApp    Avalonia GUI (MVVM, CommunityToolkit.Mvvm)
-└─ FabSim.Tests      xUnit 테스트 112개 (localhost 실제 TCP 통합 테스트 포함)
+└─ FabSim.Tests      xUnit 테스트 114개 (localhost 실제 TCP 통합 테스트 포함)
 ```
 
 **가상 장비 8종** (값은 실제 장비 사양이 아니라 그럴듯하게 정한 예시입니다)
@@ -183,5 +183,3 @@ FabSim.sln
 - **CommunityToolkit.Mvvm 8.4**: MVVM 패턴 (`[ObservableProperty]`, `[RelayCommand]`)
 - **Secs4Net 3.1** (MIT 라이선스): SECS-II 인코딩과 HSMS 전송. GEM 동작(어떤 메시지에 어떻게 응답할지)은 이 프로젝트가 직접 구현했습니다.
 - **xUnit**: 테스트
-
-> `GemApp/` 폴더는 처음 Avalonia를 연습할 때 만든 빈 프로젝트로, `FabSim.sln`에는 들어 있지 않습니다.
